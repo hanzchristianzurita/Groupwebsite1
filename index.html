@@ -683,44 +683,43 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCFWlkLaU0qa
 
 function recordSubmission(payload, statusElementId, buttonElement) {
     const statusEl = document.getElementById(statusElementId);
-    
+
     if (statusEl) {
         statusEl.innerHTML = "Submitting...";
         statusEl.style.color = "#2563eb";
     }
-    
+
     if (buttonElement) {
         buttonElement.disabled = true;
     }
-    
+
     fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify(payload)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if (statusEl) {
-                    statusEl.innerHTML = "Successfully submitted!";
-                    statusEl.style.color = "#16a34a";
-                }
-            } else {
-                throw new Error(data.message || "Submission failed.");
-            }
-        })
-        .catch(error => {
-            console.error("Submission error:", error);
-            
-            if (statusEl) {
-                statusEl.innerHTML = "May error sa pag-submit. Please try again.";
-                statusEl.style.color = "#dc2626";
-            }
-        })
-        .finally(() => {
-            if (buttonElement) {
-                buttonElement.disabled = false;
-            }
-        });
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(() => {
+        if (statusEl) {
+            statusEl.innerHTML = "Successfully submitted!";
+            statusEl.style.color = "#16a34a";
+        }
+    })
+    .catch(error => {
+        console.error("Submission error:", error);
+
+        if (statusEl) {
+            statusEl.innerHTML = "May error sa pag-submit. Please try again.";
+            statusEl.style.color = "#dc2626";
+        }
+    })
+    .finally(() => {
+        if (buttonElement) {
+            buttonElement.disabled = false;
+        }
+    });
 }
 
 function setItemFeedback(boxId, fbId, isCorrect, correctLabel) {
